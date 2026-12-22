@@ -58,9 +58,10 @@ h2{font-size:clamp(2.5rem,7vw,6rem);line-height:.95;font-weight:850;font-stretch
 .card{border:1px solid var(--line);background:var(--panel);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease),border-color .3s}
 .card[data-type=cad]{--c:var(--cad)}.card[data-type=code]{--c:var(--code)}.card[data-type=it]{--c:var(--it)}
 .card:hover{border-color:var(--c)}
-.shot{height:19rem;overflow:hidden;border-bottom:1px solid var(--line);display:grid;place-items:center}
+.card,.shot>*{min-width:0}
+.shot{height:19rem;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;border-bottom:1px solid var(--line);display:grid;place-items:center}
 .shot canvas,.shot img{width:100%;height:100%;object-fit:cover;display:block}
-.shot b{display:flex;font-size:13rem;line-height:1;font-weight:850}.shot i{font-style:normal;transition:font-variation-settings .6s var(--ease)}
+.shot b{display:flex;justify-content:center;font-size:13rem;line-height:1;font-weight:850}.shot i{font-style:normal;transition:font-variation-settings .6s var(--ease)}
 .shot i:first-child{font-variation-settings:"wdth" calc(62 + 63*(1 - var(--x,.5)))}.shot i:last-child{color:var(--c);font-variation-settings:"wdth" calc(62 + 63*var(--x,.5))}
 [data-theme=light] .shot i:last-child{color:var(--mag)}
 .card-text{padding:1.25rem 1.25rem 1.5rem}
@@ -70,6 +71,14 @@ h3{font-size:1.6rem;line-height:1.15;font-weight:750;margin:.8rem 0 .4rem}.card-
 .statement{margin-top:2rem;font-size:clamp(1.75rem,4.4vw,4rem);line-height:1.12;font-weight:650;letter-spacing:-.015em;max-width:24ch;text-wrap:pretty}
 .js .statement span{opacity:.22;transition:opacity .5s}.js .statement .on{opacity:1}
 .about-text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem clamp(2rem,5vw,5rem);margin-top:3rem;max-width:68rem;font-size:1.125rem}
+.record{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(2rem,5vw,5rem);margin-top:3.5rem}
+.record div{display:grid;grid-template-columns:minmax(7.5rem,2fr) 5fr;gap:1rem;padding:1rem 0;border-top:1px solid var(--line);transition:padding .5s var(--ease),border-color .3s}
+.record div:hover{padding-left:.75rem;border-color:var(--cad)}
+.record dt{color:var(--muted)}.record dd{font-weight:650;margin:0}.record small{display:block;font-size:1rem;font-weight:400;color:var(--muted)}
+.tiles{list-style:none;padding:1.25rem;width:100%;height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem}
+.tiles li{grid-column:span 2;display:flex;align-items:end;padding:.7rem;border:1px solid var(--line);font-weight:650;line-height:1.15;transition:background .35s,color .35s,translate .5s var(--ease)}
+.tiles li:nth-child(n+4){grid-column:span 3}.tiles li:hover{background:var(--c);color:#0b0b0c;translate:0 -4px}
+.shot pre{width:100%;padding:1.5rem;font:500 1rem/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
 .contact ul{list-style:none;padding:0;margin-top:2rem;border-top:1px solid var(--line)}
 .contact li>*{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;padding:1.4rem .25rem;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .5s var(--ease),color .3s}
 .contact li span{font-size:clamp(1.6rem,3.6vw,3rem);line-height:1.1;font-weight:750}.contact small{font-size:1rem;color:var(--muted);overflow-wrap:anywhere;transition:color .3s}
@@ -83,9 +92,10 @@ footer{display:flex;justify-content:space-between;padding:clamp(4rem,8vw,7rem) v
 @media(max-width:1000px){.hero-grid{grid-template-columns:1fr}.intro p{max-width:32ch}}
 @media(max-width:700px){
  .bar{flex-wrap:wrap;gap:.25rem 1rem}.bar nav{order:3;width:100%;margin:0;justify-content:space-between}.prefs{margin-left:auto}html{scroll-padding-top:7rem}
- h1{font-size:28vw}.word{display:block;width:max-content}
+ h1{font-size:24.5vw}.word{display:block;width:max-content}
  .bench{grid-template-columns:1fr}.controls{border-left:0;border-top:1px solid var(--line)}.mass{flex-direction:row;align-items:baseline;gap:.5rem}
  .filters{grid-template-columns:1fr 1fr}.filters button:nth-child(3){border-left:0}.filters button:nth-child(n+3){border-top:1px solid var(--line)}
- .about-text{grid-template-columns:1fr}
+ .tiles li{grid-column:span 3}.tiles li:last-child{grid-column:1/-1}
+ .about-text,.record{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}.js .reveal{opacity:1;translate:none}}
