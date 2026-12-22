@@ -1,15 +1,17 @@
 /* Add a project by copying one block.
    type: "it" | "code" | "cad"
    image: optional path such as "img/bracket.png"; without it, `visual` is drawn:
-          "part", "type", "tiles" (uses `tiles`) or "snippet" (uses `snippet`)
+          "models" (the parts in models.js), "type", "tiles" (uses `tiles`) or "snippet" (uses `snippet`)
    link: optional URL */
 const PROJECTS = [
   {
-    type: "cad", visual: "part", image: "", link: "",
-    title: { en: "TooTallToby exercises", pt: "Exercícios do TooTallToby" },
+    type: "cad", visual: "models", image: "", link: "https://www.tootalltoby.com",
+    /* Minutes each challenge took. Fill in a number and it appears on the site. */
+    minutes: { "24-01-01": 0, "25-01-02": 0, "25-08-09": 0, "25-01-04": 0, "25-02-01": 0 },
+    title: { en: "TooTallToby challenges", pt: "Desafios do TooTallToby" },
     text: {
-      en: "Building parts from blueprints. The part shown here is a stand-in until the first renders are up.",
-      pt: "Peças construídas a partir de desenhos técnicos. A peça mostrada aqui é provisória, até entrarem os primeiros renders."
+      en: "Parts I modelled in Fusion from TooTallToby's blueprints. Pick one and turn it around.",
+      pt: "Peças que modelei no Fusion a partir dos desenhos do TooTallToby. Escolha uma e gire."
     }
   },
   {

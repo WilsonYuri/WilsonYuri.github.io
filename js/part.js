@@ -9,7 +9,7 @@ class Part {
     this.yaw = 0.5; this.pitch = 0.62; this.vel = 0;
     this.drawing = 0; this.wantDrawing = false; this.drag = null; this.dirty = true;
     new ResizeObserver(() => this.resize()).observe(canvas);
-    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; if (this.visible) this.start(); }).observe(canvas);
+    new IntersectionObserver(es => { this.visible = es[es.length - 1].isIntersecting; if (this.visible) this.start(); }).observe(canvas);
     if (interactive) this.listen();
   }
   resize() {

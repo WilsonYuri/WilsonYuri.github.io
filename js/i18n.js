@@ -16,7 +16,9 @@ const TEXT = {
     facts: [["2025 to now", "IT technician", "Fusion"], ["2024", "Intern", "Datacampus Informática"], ["2022 to 2024", "High school with IT technical course", "IFSP"]],
     skills: [["Networks and servers", "MikroTik, Proxmox, Windows Server"], ["Systems", "Windows, macOS, Linux"], ["Development", "HTML, CSS, SQL, Python, Figma"], ["Languages", "Portuguese, English, some Spanish and German"]],
     emptyIt: "Most of my IT work is for clients, so I don't post it here.",
-    email: "Email", missing: "to be added", top: "Back to top"
+    views: "Views", iso: "3D", front: "Front", side: "Side", top: "Top", zoomIn: "Zoom in", zoomOut: "Zoom out", parts: "Parts", tier: "Tier",
+    size: "Size", volume: "Volume", time: "Time", source: "About TooTallToby", noWebgl: "This browser can't show 3D.",
+    email: "Email", missing: "to be added", backToTop: "Back to top"
   },
   pt: {
     skip: "Ir para os projetos", nav: "Principal", language: "Idioma", theme: "Mudar tema",
@@ -34,7 +36,9 @@ const TEXT = {
     facts: [["2025 até hoje", "Técnico de TI", "Fusion"], ["2024", "Estagiário", "Datacampus Informática"], ["2022 a 2024", "Ensino médio com técnico em Informática", "IFSP"]],
     skills: [["Redes e servidores", "MikroTik, Proxmox, Windows Server"], ["Sistemas", "Windows, macOS, Linux"], ["Desenvolvimento", "HTML, CSS, SQL, Python, Figma"], ["Idiomas", "Português, inglês, um pouco de espanhol e alemão"]],
     emptyIt: "A maior parte do meu trabalho em TI é para clientes, então não publico aqui.",
-    email: "E-mail", missing: "a adicionar", top: "Voltar ao topo"
+    views: "Vistas", iso: "3D", front: "Frente", side: "Lado", top: "Topo", zoomIn: "Aproximar", zoomOut: "Afastar", parts: "Peças", tier: "Nível",
+    size: "Tamanho", volume: "Volume", time: "Tempo", source: "Conheça o TooTallToby", noWebgl: "Este navegador não mostra 3D.",
+    email: "E-mail", missing: "a adicionar", backToTop: "Voltar ao topo"
   }
 };
 

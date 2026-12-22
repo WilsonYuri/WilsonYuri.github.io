@@ -28,11 +28,35 @@ $("#filters").addEventListener("click", e => {
   $$("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
   document.startViewTransition && !REDUCED.matches ? document.startViewTransition(cards) : cards();
 });
+/* The exported CAD parts: one viewer, one button per part. */
+let viewer = null, chosen = 3;
+function gallery(p) {
+  viewer ||= new Viewer();
+  const a = document.createElement("article"); a.className = "gallery"; a.dataset.type = p.type; a.style.viewTransitionName = "card-" + PROJECTS.indexOf(p);
+  a.innerHTML = `<div class="view"><div class="view-stage"></div><div class="view-tools"><div role="group" aria-label="${t("views")}">${["iso", "front", "side", "top"].map(v => `<button type="button" data-v="${v}">${t(v)}</button>`).join("")}</div><div role="group" aria-label="Zoom"><button type="button" data-z="0.8" aria-label="${t("zoomOut")}">−</button><button type="button" data-z="1.25" aria-label="${t("zoomIn")}">+</button></div></div></div>
+    <div class="gallery-text"><span class="tag">${t(p.type)}</span><h3></h3><p></p><div class="picks" role="group" aria-label="${t("parts")}"></div><dl class="spec" aria-live="polite"></dl></div>`;
+  a.querySelector("h3").textContent = p.title[lang] || p.title.en; a.querySelector(".gallery-text p").textContent = p.text[lang] || p.text.en;
+  if (p.link) { const l = document.createElement("a"); l.className = "source"; l.href = p.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = t("source"); a.querySelector(".gallery-text p").after(l); }
+  const stage = a.querySelector(".view-stage");
+  if (viewer.ok) { viewer.c.setAttribute("aria-label", t("partLabel")); stage.append(viewer.c); } else { stage.textContent = t("noWebgl"); a.querySelector(".view-tools").remove(); }
+  const picks = a.querySelector(".picks");
+  picks.innerHTML = MODELS.map((m, i) => `<button type="button" data-i="${i}">${m.code}<small>${t("tier")} ${m.tier}</small></button>`).join("");
+  const pick = i => {
+    chosen = i; const m = MODELS[i], n = v => new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(v), time = (p.minutes || {})[m.code];
+    picks.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); viewer.show(m);
+    const rows = [[t("size"), m.size.map(n).join(" × ") + " mm"], [t("volume"), n(m.volume) + " cm³"]]; if (time) rows.push([t("time"), time + " min"]);
+    a.querySelector(".spec").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  };
+  picks.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
+  a.querySelector(".view-tools")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.dataset.v ? viewer.view(b.dataset.v) : viewer.zoomBy(+b.dataset.z); });
+  pick(chosen); return a;
+}
 function cards() {
   const list = PROJECTS.filter(p => filter === "all" || p.type === filter), box = $("#cards");
   box.textContent = ""; parts = [];
   if (!list.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t(filter === "it" ? "emptyIt" : "empty"); box.append(p); return; }
   for (const p of list) {
+    if (p.visual === "models") { box.append(gallery(p)); continue; }
     const a = document.createElement("article"); a.className = "card"; a.dataset.type = p.type;
     a.style.viewTransitionName = "card-" + PROJECTS.indexOf(p);
     a.innerHTML = `<div class="shot"></div><div class="card-text"><span class="tag">${t(p.type)}</span><h3></h3><p></p></div>`;
@@ -47,7 +71,7 @@ function cards() {
     } else if (p.visual === "tiles") {
       const u = document.createElement("ul"); u.className = "tiles"; for (const x of p.tiles[lang] || p.tiles.en) { const l = document.createElement("li"); l.textContent = x; u.append(l); } shot.append(u);
     } else if (p.visual === "snippet") { const c = document.createElement("pre"); c.textContent = p.snippet; shot.append(c); }
-    else shot.innerHTML = `<b aria-hidden="true">${[..."WY"].map(l => `<i>${l}</i>`).join("")}</b>`;
+    else shot.innerHTML = `<b aria-hidden="true">${[..."</>"].map(l => `<i>${l.replace("<", "&lt;")}</i>`).join("")}</b>`;
     if (p.link) { const l = document.createElement("a"); l.className = "btn small"; l.href = p.link; l.textContent = t("open"); a.querySelector(".card-text").append(l); }
     a.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse" || REDUCED.matches) return; const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -91,7 +115,7 @@ $("#langs").addEventListener("click", e => {
 const light = matchMedia("(prefers-color-scheme: light)"), system = () => light.matches ? "light" : "dark";
 function setTheme(v) {
   root.dataset.theme = v; $('meta[name="theme-color"]').content = v === "dark" ? "#080808" : "#f3f3f4";
-  [main, ...parts].forEach(p => { p.theme(); p.render(); });
+  [main, ...parts, viewer].forEach(p => { if (p) { p.theme(); p.render(); } });
 }
 $("#theme").addEventListener("click", e => {
   const v = root.dataset.theme === "dark" ? "light" : "dark"; save("theme", v === system() ? null : v);
@@ -105,15 +129,11 @@ $("#theme").addEventListener("click", e => {
 });
 light.addEventListener("change", () => { let s; try { s = localStorage.getItem("theme"); } catch (e) {} if (!s) setTheme(system()); });
 
-/* ---------- Name: letters widen near the pointer, the dimension line measures the result ---------- */
+/* ---------- Name: letters widen near the pointer ---------- */
 const REST = 84, name = $("#name");
 $$(".word").forEach(w => w.innerHTML = [...w.textContent].map(c => `<span>${c}</span>`).join(""));
 const letters = $$(".word span").map((el, i) => ({ el, w: REDUCED.matches ? REST : 62, i }));
 let pointer = null, nameRaf = 0, born = performance.now();
-function measure() {
-  const ws = $$(".word").map(w => w.getBoundingClientRect()), l = Math.min(...ws.map(r => r.left)), r = Math.max(...ws.map(r => r.right));
-  $("#dim").style.width = r - l + "px"; $("#dimValue").textContent = Math.round(r - l) + " px";
-}
 function nameTick() {
   nameRaf = 0; let moving = false; const age = performance.now() - born, size = parseFloat(getComputedStyle(name).fontSize);
   const goals = letters.map(o => {
@@ -121,7 +141,7 @@ function nameTick() {
     return age < 200 + o.i * 45 ? 62 : REST;
   });
   letters.forEach((o, i) => { const d = goals[i] - o.w; if (Math.abs(d) > .1) { o.w += d * .13; moving = true; } o.el.style.fontVariationSettings = `"wdth" ${o.w.toFixed(2)}`; });
-  measure(); if (moving || age < 1000) wake();
+  if (moving || age < 1000) wake();
 }
 const wake = () => { if (!nameRaf) nameRaf = requestAnimationFrame(nameTick); };
 if (!REDUCED.matches) {
