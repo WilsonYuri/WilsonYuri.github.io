@@ -15,7 +15,9 @@ const TEXT = {
     about2: "Outside work I write code and practise CAD with TooTallToby's exercises: you get a blueprint and have to build the part yourself. Next, I want to measure real objects and model those too. If you want to know more, write to me.",
     facts: [["2025 to now", "IT technician", "Fusion"], ["2024", "Intern", "Datacampus Informática"], ["2022 to 2024", "High school with IT technical course", "IFSP"]],
     skills: [["Networks and servers", "MikroTik, Proxmox, Windows Server"], ["Systems", "Windows, macOS, Linux"], ["Development", "HTML, CSS, SQL, Python, Figma"], ["Languages", "Portuguese, English, some Spanish and German"]],
-    emptyIt: "Most of my IT work is for clients, so I don't post it here.",
+    emptyIt: "Most of my job is IT, but it's for clients, so I don't publish it here. I'll post something of my own soon.",
+    design: "Design", designText: "The measurements behind my CAD parts. Dashed lines are edges you can't see from that side.", measure: "Measurements",
+    groups: "CAD projects", challenge: "TooTallToby challenges", personal: "Personal projects", emptyPersonal: "Coming soon, starting with furniture.", units: "Units",
     views: "Views", iso: "3D", front: "Front", side: "Side", top: "Top", zoomIn: "Zoom in", zoomOut: "Zoom out", parts: "Parts", tier: "Tier",
     size: "Size", volume: "Volume", time: "Time", source: "About TooTallToby", noWebgl: "This browser can't show 3D.",
     email: "Email", missing: "to be added", backToTop: "Back to top"
@@ -35,7 +37,9 @@ const TEXT = {
     about2: "Fora do trabalho, programo e pratico CAD com os exercícios do TooTallToby: você recebe o desenho técnico e precisa construir a peça. O próximo passo é medir objetos reais e modelar também. Se quiser saber mais, me escreva.",
     facts: [["2025 até hoje", "Técnico de TI", "Fusion"], ["2024", "Estagiário", "Datacampus Informática"], ["2022 a 2024", "Ensino médio com técnico em Informática", "IFSP"]],
     skills: [["Redes e servidores", "MikroTik, Proxmox, Windows Server"], ["Sistemas", "Windows, macOS, Linux"], ["Desenvolvimento", "HTML, CSS, SQL, Python, Figma"], ["Idiomas", "Português, inglês, um pouco de espanhol e alemão"]],
-    emptyIt: "A maior parte do meu trabalho em TI é para clientes, então não publico aqui.",
+    emptyIt: "A maior parte do meu trabalho é em TI, mas é para clientes, então não publico aqui. Em breve posto algo meu.",
+    design: "Design", designText: "As medidas por trás das minhas peças de CAD. As linhas tracejadas são arestas que não aparecem daquele lado.", measure: "Medidas",
+    groups: "Projetos de CAD", challenge: "Desafios do TooTallToby", personal: "Projetos pessoais", emptyPersonal: "Em breve, começando por móveis.", units: "Unidades",
     views: "Vistas", iso: "3D", front: "Frente", side: "Lado", top: "Topo", zoomIn: "Aproximar", zoomOut: "Afastar", parts: "Peças", tier: "Nível",
     size: "Tamanho", volume: "Volume", time: "Tempo", source: "Conheça o TooTallToby", noWebgl: "Este navegador não mostra 3D.",
     email: "E-mail", missing: "a adicionar", backToTop: "Voltar ao topo"

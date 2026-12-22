@@ -70,7 +70,7 @@ class Viewer {
   }
   theme() {
     if (!this.ok) return; const s = getComputedStyle(document.documentElement), v = n => { const h = s.getPropertyValue(n).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
-    this.color = v("--cad"); this.edge = this.color.map(x => x * .2); this.dirty = true;
+    this.color = v("--part"); this.edge = v("--edge"); this.dirty = true;
   }
   resize() { const d = Math.min(devicePixelRatio || 1, 2); this.c.width = this.c.clientWidth * d; this.c.height = this.c.clientHeight * d; this.render(); }
   start() { if (!this.raf && this.visible) this.raf = requestAnimationFrame(() => this.tick()); }

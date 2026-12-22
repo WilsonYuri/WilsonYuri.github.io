@@ -2,10 +2,11 @@
    type: "it" | "code" | "cad"
    image: optional path such as "img/bracket.png"; without it, `visual` is drawn:
           "models" (the parts in models.js), "type", "tiles" (uses `tiles`) or "snippet" (uses `snippet`)
+   group: for "cad" only, "challenge" or "personal"
    link: optional URL */
 const PROJECTS = [
   {
-    type: "cad", visual: "models", image: "", link: "https://www.tootalltoby.com",
+    type: "cad", group: "challenge", visual: "models", image: "", link: "https://www.tootalltoby.com",
     /* Minutes each challenge took. Fill in a number and it appears on the site. */
     minutes: { "24-01-01": 0, "25-01-02": 0, "25-08-09": 0, "25-01-04": 0, "25-02-01": 0 },
     title: { en: "TooTallToby challenges", pt: "Desafios do TooTallToby" },

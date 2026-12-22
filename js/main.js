@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const root = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-let lang = detectLanguage(), filter = "all", parts = [];
+let lang = detectLanguage(), filter = "all", group = "challenge", parts = [];
 const t = k => TEXT[lang][k] ?? TEXT.en[k];
 
 /* ---------- 3D part ---------- */
@@ -22,39 +22,60 @@ function modeLabel() { const b = $("#mode"); b.setAttribute("aria-pressed", main
 /* ---------- Projects ---------- */
 function filters() {
   $("#filters").innerHTML = ["all", "it", "code", "cad"].map(f => `<button type="button" data-f="${f}" aria-pressed="${f === filter}">${t(f)}</button>`).join("");
+  groups();
 }
+/* Clicking CAD opens a second row: challenges or personal projects. */
+function groups() {
+  $("#groups").classList.toggle("open", filter === "cad"); $("#groups").inert = filter !== "cad";
+  $("#groups div").innerHTML = ["challenge", "personal"].map(g => `<button type="button" data-g="${g}" aria-pressed="${g === group}">${t(g)}</button>`).join("");
+}
+const swap = () => document.startViewTransition && !REDUCED.matches ? document.startViewTransition(cards) : cards();
+$("#groups").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; group = b.dataset.g;
+  $$("#groups button").forEach(x => x.setAttribute("aria-pressed", x === b)); swap();
+});
 $("#filters").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f;
   $$("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  document.startViewTransition && !REDUCED.matches ? document.startViewTransition(cards) : cards();
+  groups(); swap();
 });
 /* The exported CAD parts: one viewer, one button per part. */
-let viewer = null, chosen = 3;
+let viewer = null, chosen = 3, measuring = false;
 function gallery(p) {
   viewer ||= new Viewer();
   const a = document.createElement("article"); a.className = "gallery"; a.dataset.type = p.type; a.style.viewTransitionName = "card-" + PROJECTS.indexOf(p);
-  a.innerHTML = `<div class="view"><div class="view-stage"></div><div class="view-tools"><div role="group" aria-label="${t("views")}">${["iso", "front", "side", "top"].map(v => `<button type="button" data-v="${v}">${t(v)}</button>`).join("")}</div><div role="group" aria-label="Zoom"><button type="button" data-z="0.8" aria-label="${t("zoomOut")}">−</button><button type="button" data-z="1.25" aria-label="${t("zoomIn")}">+</button></div></div></div>
+  a.innerHTML = `<div class="view"><div class="view-stage"></div><div class="view-tools"><div role="group" aria-label="${t("views")}">${["iso", "front", "side", "top"].map(v => `<button type="button" data-v="${v}">${t(v)}</button>`).join("")}<button type="button" data-v="measure">${t("measure")}</button></div><div class="zoom" role="group" aria-label="Zoom"><button type="button" data-z="0.8" aria-label="${t("zoomOut")}">−</button><button type="button" data-z="1.25" aria-label="${t("zoomIn")}">+</button></div></div></div>
     <div class="gallery-text"><span class="tag">${t(p.type)}</span><h3></h3><p></p><div class="picks" role="group" aria-label="${t("parts")}"></div><dl class="spec" aria-live="polite"></dl></div>`;
   a.querySelector("h3").textContent = p.title[lang] || p.title.en; a.querySelector(".gallery-text p").textContent = p.text[lang] || p.text.en;
   if (p.link) { const l = document.createElement("a"); l.className = "source"; l.href = p.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = t("source"); a.querySelector(".gallery-text p").after(l); }
   const stage = a.querySelector(".view-stage");
   if (viewer.ok) { viewer.c.setAttribute("aria-label", t("partLabel")); stage.append(viewer.c); } else { stage.textContent = t("noWebgl"); a.querySelector(".view-tools").remove(); }
+  /* Measurements: the drawing of the chosen part takes the place of the 3D view. */
+  const sheet = document.createElement("div"); sheet.className = "sheet"; stage.append(sheet);
+  let drawnAt = 0;
+  const measure = () => {
+    a.classList.toggle("measuring", measuring); a.querySelector("[data-v=measure]")?.setAttribute("aria-pressed", measuring);
+    drawnAt = stage.clientWidth; if (!measuring || !drawnAt) return;
+    sheet.classList.remove("drawn"); sheet.innerHTML = Design.sheet(MODELS[chosen], drawnAt, 540, false); sheet.getBoundingClientRect(); sheet.classList.add("drawn");
+  };
+  new ResizeObserver(() => { if (stage.clientWidth !== drawnAt) measure(); }).observe(stage);
   const picks = a.querySelector(".picks");
   picks.innerHTML = MODELS.map((m, i) => `<button type="button" data-i="${i}">${m.code}<small>${t("tier")} ${m.tier}</small></button>`).join("");
   const pick = i => {
     chosen = i; const m = MODELS[i], n = v => new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(v), time = (p.minutes || {})[m.code];
-    picks.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); viewer.show(m);
+    picks.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); viewer.show(m); measure();
     const rows = [[t("size"), m.size.map(n).join(" × ") + " mm"], [t("volume"), n(m.volume) + " cm³"]]; if (time) rows.push([t("time"), time + " min"]);
     a.querySelector(".spec").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   };
   picks.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
-  a.querySelector(".view-tools")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.dataset.v ? viewer.view(b.dataset.v) : viewer.zoomBy(+b.dataset.z); });
+  a.querySelector(".view-tools")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.z) return viewer.zoomBy(+b.dataset.z);
+    const on = b.dataset.v === "measure"; if (on !== measuring) { measuring = on; measure(); } if (!on) viewer.view(b.dataset.v); });
   pick(chosen); return a;
 }
 function cards() {
-  const list = PROJECTS.filter(p => filter === "all" || p.type === filter), box = $("#cards");
+  const list = PROJECTS.filter(p => filter === "all" || p.type === filter && (filter !== "cad" || (p.group || "personal") === group)), box = $("#cards");
   box.textContent = ""; parts = [];
-  if (!list.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t(filter === "it" ? "emptyIt" : "empty"); box.append(p); return; }
+  if (!list.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t(filter === "it" ? "emptyIt" : filter === "cad" && group === "personal" ? "emptyPersonal" : "empty"); box.append(p); return; }
   for (const p of list) {
     if (p.visual === "models") { box.append(gallery(p)); continue; }
     const a = document.createElement("article"); a.className = "card"; a.dataset.type = p.type;
@@ -104,7 +125,7 @@ function applyLanguage() {
   for (const id of ["facts", "skills"]) {
     $("#" + id).innerHTML = t(id).map(([k, v, w]) => `<div><dt>${k}</dt><dd>${v}${w ? `<small>${w}</small>` : ""}</dd></div>`).join("");
   }
-  filters(); cards(); links(); readout(); onScroll();
+  filters(); cards(); Design.render(); links(); readout(); onScroll();
 }
 $("#langs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.dataset.l === lang) return;
@@ -114,7 +135,7 @@ $("#langs").addEventListener("click", e => {
 /* ---------- Theme: follows the device until the visitor picks the other one ---------- */
 const light = matchMedia("(prefers-color-scheme: light)"), system = () => light.matches ? "light" : "dark";
 function setTheme(v) {
-  root.dataset.theme = v; $('meta[name="theme-color"]').content = v === "dark" ? "#080808" : "#f3f3f4";
+  root.dataset.theme = v; $('meta[name="theme-color"]').content = v === "dark" ? "#0e2b49" : "#ecd9b9";
   [main, ...parts, viewer].forEach(p => { if (p) { p.theme(); p.render(); } });
 }
 $("#theme").addEventListener("click", e => {
@@ -166,4 +187,5 @@ $$("[data-magnet]").forEach(b => {
   b.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || REDUCED.matches) return; const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .16}px ${(e.clientY - r.top - r.height / 2) * .25}px`; });
   b.addEventListener("pointerleave", () => b.style.translate = "");
 });
+Design.start();
 applyLanguage();

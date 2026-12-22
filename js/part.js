@@ -21,7 +21,7 @@ class Part {
   theme() {
     const s = getComputedStyle(this.c), v = n => s.getPropertyValue(n).trim();
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-    this.bg = rgb(v("--stage")); this.fg = rgb(v("--fg")); this.base = rgb(v("--cad")); this.dirty = true;
+    this.bg = rgb(v("--stage")); this.fg = rgb(v("--fg")); this.base = rgb(v("--part")); this.note = rgb(v("--cad")); this.edge = rgb(v("--edge")); this.dirty = true;
   }
   listen() {
     const c = this.c;
@@ -67,7 +67,7 @@ class Part {
     const fit = Math.min(this.w / 165, this.h / 142), k = fit + (Math.min(fit, (this.w / 2 - 80) / 55) - fit) * t, ox = this.w / 2, oy = this.h / 2 + 18 * cp * k;
     const P = (x, y, z) => [ox + (x * cy - y * sy) * k, oy + ((x * sy + y * cy) * sp - z * cp) * k];
     const shade = l => this.mix(this.base.map(v => Math.min(255, v * l)), this.bg, t);
-    const bg = `rgb(${this.bg.join()})`, line = this.mix(this.base.map(v => v * .28), this.fg, t);
+    const bg = `rgb(${this.bg.join()})`, line = this.mix(this.edge, this.fg, t);
     const circle = (x, y, r, n = 72) => Array.from({ length: n }, (_, i) => {
       const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [x + r * c, y + r * s, c, s];
     });
@@ -95,7 +95,7 @@ class Part {
   }
   dimensions(k, ox, oy, a) {
     const g = this.g, S = this.size; g.save(); g.globalAlpha = a;
-    g.strokeStyle = g.fillStyle = `rgb(${this.base.join()})`; g.lineWidth = 1; g.font = "600 13px Archivo, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.strokeStyle = g.fillStyle = `rgb(${this.note.join()})`; g.lineWidth = 1; g.font = "600 13px Archivo, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     const L = (...p) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke(); };
     const y = oy + 60 * k, x0 = ox - 50 * k, x1 = ox + 50 * k;
     L([x0, y - 7 * k], [x0, y + 5]); L([x1, y - 7 * k], [x1, y + 5]); L([x0, y], [ox - 22, y]); L([ox + 22, y], [x1, y]); g.fillText("100", ox, y);
