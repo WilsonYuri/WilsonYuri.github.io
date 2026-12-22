@@ -1,4 +1,4 @@
-/* The Design section: one measured sheet per part, drawn as SVG from drawings.js.
+/* The Measurements view: one measured sheet per part, drawn as SVG from drawings.js.
    Dimensions are in mm, measured on the models. y points up.
    h / v: horizontal / vertical dimension, [from, to, side, distance]. a: along two points. l: note with a leader, [x, y, right px, up px, text, optional x of the bend]. */
 const DIMENSIONS = {
@@ -24,7 +24,7 @@ const DIMENSIONS = {
   }
 };
 const Design = {
-  part: 3, inch: false,
+  inch: false,
   num(v) { return new Intl.NumberFormat(lang, { maximumFractionDigits: this.inch ? 2 : 1 }).format(this.inch ? v / 25.4 : v); },
   text(s) { return s.endsWith("°") ? s : s.replace(/^(.*?[RØ])([\d.]+)$/, (_, a, b) => a + this.num(+b)); },
   /* One view. s = pixels per mm; w and h = size of the drawing area in pixels. */
@@ -70,21 +70,5 @@ const Design = {
     const iso = Math.min(phone ? 280 : top, 340), si = Math.min((cw - 40) / Math.hypot(x, y), (iso - 40) / (Math.hypot(x, y) * .5 + z * .85));
     const v = { top: this.view("top", m, s, cw, top), iso: this.view("iso", m, si, cw, phone ? iso : top), front: this.view("front", m, s, cw, low), side: this.view("side", m, s, cw, low) };
     return (phone ? [...(iso3d ? ["iso"] : []), "front", "top", "side"] : ["top", "iso", "front", "side"]).map(k => v[k]).join("");
-  },
-  render(replay) {
-    const box = $("#sheet"), m = MODELS[this.part], W = box.clientWidth; if (!W) return;
-    this.width = W; box.innerHTML = this.sheet(m, W, 644);
-    if (replay) { box.classList.remove("drawn"); box.getBoundingClientRect(); }
-    if (this.seen) box.classList.add("drawn");
-    const f = n => new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(n);
-    $("#sheet-info").innerHTML = `<strong>${m.code}</strong><span>TooTallToby, ${t("tier").toLowerCase()} ${m.tier}</span><span>${m.size.map(n => this.num(n)).join(" × ")} ${this.inch ? "in" : "mm"}</span><span>${f(m.volume)} cm³</span>`;
-    $("#sheet-picks").innerHTML = MODELS.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === this.part}">${p.code}</button>`).join("");
-    $("#units").innerHTML = ["mm", "in"].map(u => `<button type="button" data-u="${u}" aria-pressed="${(u === "in") === this.inch}">${u}</button>`).join("");
-  },
-  start() {
-    $("#sheet-picks").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; this.part = +b.dataset.i; this.render(true); $(`#sheet-picks [data-i="${this.part}"]`).focus({ preventScroll: true }); });
-    $("#units").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; this.inch = b.dataset.u === "in"; this.render(); $(`#units [data-u="${b.dataset.u}"]`).focus({ preventScroll: true }); });
-    new ResizeObserver(() => { if ($("#sheet").clientWidth !== this.width) this.render(); }).observe($("#sheet"));
-    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { this.seen = true; $("#sheet").classList.add("drawn"); o.disconnect(); } }, { rootMargin: "0px 0px -25% 0px" }).observe($("#sheet"));
   }
 };

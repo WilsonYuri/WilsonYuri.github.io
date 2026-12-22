@@ -52,20 +52,28 @@ function gallery(p) {
   if (viewer.ok) { viewer.c.setAttribute("aria-label", t("partLabel")); stage.append(viewer.c); } else { stage.textContent = t("noWebgl"); a.querySelector(".view-tools").remove(); }
   /* Measurements: the drawing of the chosen part takes the place of the 3D view. */
   const sheet = document.createElement("div"); sheet.className = "sheet"; stage.append(sheet);
+  const units = document.createElement("div"); units.className = "units"; units.setAttribute("role", "group"); units.setAttribute("aria-label", t("units")); stage.append(units);
+  units.innerHTML = ["mm", "inch"].map(u => `<button type="button" data-u="${u}">${t(u)}</button>`).join("");
+  units.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; Design.inch = b.dataset.u === "inch"; measure(false); specs(); });
   let drawnAt = 0;
-  const measure = () => {
+  const measure = (replay = true) => {
+    units.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.u === "inch") === Design.inch));
     a.classList.toggle("measuring", measuring); a.querySelector("[data-v=measure]")?.setAttribute("aria-pressed", measuring);
     drawnAt = stage.clientWidth; if (!measuring || !drawnAt) return;
-    sheet.classList.remove("drawn"); sheet.innerHTML = Design.sheet(MODELS[chosen], drawnAt, 540, false); sheet.getBoundingClientRect(); sheet.classList.add("drawn");
+    if (replay) sheet.classList.remove("drawn"); sheet.classList.toggle("stack", drawnAt < 640); sheet.innerHTML = Design.sheet(MODELS[chosen], drawnAt, 520, false); sheet.getBoundingClientRect(); sheet.classList.add("drawn");
   };
   new ResizeObserver(() => { if (stage.clientWidth !== drawnAt) measure(); }).observe(stage);
   const picks = a.querySelector(".picks");
   picks.innerHTML = MODELS.map((m, i) => `<button type="button" data-i="${i}">${m.code}<small>${t("tier")} ${m.tier}</small></button>`).join("");
-  const pick = i => {
-    chosen = i; const m = MODELS[i], n = v => new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(v), time = (p.minutes || {})[m.code];
-    picks.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); viewer.show(m); measure();
-    const rows = [[t("size"), m.size.map(n).join(" × ") + " mm"], [t("volume"), n(m.volume) + " cm³"]]; if (time) rows.push([t("time"), time + " min"]);
+  /* Size and volume follow the chosen unit. */
+  const specs = () => {
+    const m = MODELS[chosen], n = v => new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(v), time = (p.minutes || {})[m.code];
+    const rows = [[t("size"), m.size.map(v => Design.num(v)).join(" × ") + (Design.inch ? " in" : " mm")], [t("volume"), Design.inch ? n(m.volume / 16.387) + " in³" : n(m.volume) + " cm³"]]; if (time) rows.push([t("time"), time + " min"]);
     a.querySelector(".spec").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  };
+  const pick = i => {
+    chosen = i;
+    picks.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); viewer.show(MODELS[i]); measure(); specs();
   };
   picks.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
   a.querySelector(".view-tools")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.z) return viewer.zoomBy(+b.dataset.z);
@@ -125,7 +133,7 @@ function applyLanguage() {
   for (const id of ["facts", "skills"]) {
     $("#" + id).innerHTML = t(id).map(([k, v, w]) => `<div><dt>${k}</dt><dd>${v}${w ? `<small>${w}</small>` : ""}</dd></div>`).join("");
   }
-  filters(); cards(); Design.render(); links(); readout(); onScroll();
+  filters(); cards(); links(); readout(); onScroll();
 }
 $("#langs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.dataset.l === lang) return;
@@ -187,5 +195,4 @@ $$("[data-magnet]").forEach(b => {
   b.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || REDUCED.matches) return; const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .16}px ${(e.clientY - r.top - r.height / 2) * .25}px`; });
   b.addEventListener("pointerleave", () => b.style.translate = "");
 });
-Design.start();
 applyLanguage();
