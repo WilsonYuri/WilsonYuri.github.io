@@ -85,14 +85,12 @@ h3{font-size:1.6rem;line-height:1.15;font-weight:750;margin:.8rem 0 .4rem}.card-
 .groups{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}.groups.open{grid-template-rows:1fr}
 .groups div{overflow:hidden;display:flex;margin-inline:0}.groups button{flex:1;min-height:3rem;padding:.6rem 1.1rem;text-align:left;border:1px solid var(--line);border-top:0;background:none;font-weight:650;transition:background .3s,color .3s}
 .groups button+button{border-left:0}.groups button:hover{text-decoration:underline;text-underline-offset:.25em}.groups [aria-pressed=true]{background:var(--cad);color:var(--on-c)}
-.view-stage .sheet{display:none;width:100%;background:none}.measuring .view-stage{height:auto;min-height:clamp(20rem,56vh,34rem)}.measuring .view-stage canvas{visibility:hidden}.measuring .sheet{display:grid}
-.view-tools [aria-pressed=true]{background:var(--fg);color:var(--bg)}.measuring .view-tools{position:sticky;bottom:0;z-index:1;background:var(--panel)}.measuring .zoom{visibility:hidden}
-.design-text{margin-top:1.5rem;font-size:1.25rem;max-width:46ch;color:var(--muted)}
-.paper{margin-top:2rem;border:1px solid var(--line);background:var(--panel)}
-.paper-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;padding:.75rem;border-bottom:1px solid var(--line)}
-.tabs{display:flex;flex-wrap:wrap;gap:.25rem}.tabs button{min-height:2.75rem;padding:0 .8rem;border:0;background:none;font-weight:650;font-variant-numeric:tabular-nums;transition:background .25s,color .25s}
-.tabs button:hover{text-decoration:underline;text-underline-offset:.25em}.tabs [aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.view-stage .sheet{display:none;padding-top:2.75rem;width:100%;background:none}.measuring .view-stage{height:auto;min-height:clamp(20rem,56vh,34rem)}.measuring .view-stage canvas{visibility:hidden}.measuring .sheet{display:grid}
+.units{position:absolute;top:.75rem;right:.75rem;display:none;border:1px solid var(--line);background:var(--panel)}.measuring .units{display:flex}
+.units button{min-height:2.75rem;padding:0 .9rem;border:0;background:none;font-size:.9375rem;font-weight:650;transition:background .25s,color .25s}.units button:hover{text-decoration:underline;text-underline-offset:.25em}
+.units [aria-pressed=true],.view-tools [aria-pressed=true]{background:var(--fg);color:var(--bg)}.measuring .view-tools{position:sticky;bottom:0;z-index:1;background:var(--panel)}.measuring .zoom{visibility:hidden}
 .sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/2rem 2rem,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/2rem 2rem}
+.sheet.stack{grid-template-columns:minmax(0,1fr)}.sheet.stack figure+figure{border-top:1px solid var(--line)}.view-stage .sheet.stack{padding-top:3.75rem}
 .sheet figure{position:relative;margin:0;min-width:0}.sheet svg{display:block;overflow:visible}
 .sheet figcaption{position:absolute;left:1rem;bottom:.6rem;font:400 1.125rem/1 "Patrick Hand",Archivo,sans-serif;color:var(--muted)}
 .sheet path{fill:none;stroke-linecap:round;stroke-linejoin:round}.sheet .vis{stroke:var(--fg);stroke-width:1.75;stroke-dasharray:1 1;stroke-dashoffset:1}
@@ -100,7 +98,6 @@ h3{font-size:1.6rem;line-height:1.15;font-weight:750;margin:.8rem 0 .4rem}.card-
 .sheet .dims{opacity:0;transition:opacity .6s .9s}.sheet .dims path{stroke:var(--cad);stroke-width:1.2}.sheet .dims .tip{fill:var(--cad);stroke:none}
 .sheet text{fill:var(--cad);font:400 1.25rem "Patrick Hand",Archivo,sans-serif}
 .sheet.drawn .vis{stroke-dashoffset:0;transition:stroke-dashoffset 1s var(--ease) calc(var(--i)*25ms)}.sheet.drawn .hid,.sheet.drawn .dims{opacity:1}
-.sheet-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 2rem;padding:.9rem 1.25rem;border-top:1px solid var(--line);font-family:"Patrick Hand",Archivo,sans-serif;font-size:1.25rem}.sheet-info strong{font-size:1.75rem;font-weight:400}
 .empty{padding:1.5rem;text-align:center;text-wrap:balance;grid-column:1/-1;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:1.25rem}
 .statement{margin-top:2rem;font-size:clamp(1.75rem,4.4vw,4rem);line-height:1.12;font-weight:650;letter-spacing:-.015em;max-width:24ch;text-wrap:pretty}
 .js .statement span{opacity:.22;transition:opacity .5s}.js .statement .on{opacity:1}
@@ -129,7 +126,6 @@ footer{display:flex;justify-content:space-between;padding:clamp(4rem,8vw,7rem) v
  .bar{flex-wrap:wrap;gap:.25rem 1rem}.bar nav{order:3;width:100%;margin:0;justify-content:space-between}.prefs{margin-left:auto}html{scroll-padding-top:7rem}
  .bench{grid-template-columns:1fr}.controls{border-left:0;border-top:1px solid var(--line)}.mass{flex-direction:row;align-items:baseline;gap:.5rem}
  .filters{grid-template-columns:1fr 1fr}.filters button:nth-child(3){border-left:0}.filters button:nth-child(n+3){border-top:1px solid var(--line)}
- .sheet{grid-template-columns:minmax(0,1fr)}.sheet figure+figure{border-top:1px solid var(--line)}.tabs button{padding:0 .65rem}
  .view{position:relative}.zoom{position:absolute;top:.5rem;right:.5rem;background:var(--panel)}.view-tools>div:first-child{flex:1}.view-tools>div:first-child button{flex:1 1 auto}
  .view-tools{padding:.5rem;gap:.5rem}.view-tools button{min-width:2.5rem;padding:0 .6rem}
  .tiles li{grid-column:span 3}.tiles li:last-child{grid-column:1/-1}
