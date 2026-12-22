@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wilson Yuri | Portfolio</title>
+<meta name="description" content="Projects in IT, programming and CAD by Wilson Yuri.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23080808'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23ff6a2b' stroke-width='5'/></svg>">
+<script>
+/* Runs before paint: saved choice, else device setting, else dark. */
+(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+var r=document.documentElement;r.dataset.theme=t;r.classList.add('js')})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
+<header class="bar">
+  <a class="mark" href="#top">Wilson Yuri</a>
+  <nav aria-label="Main" data-i18n-label="nav">
+    <a href="#projects" data-i18n="projects">Projects</a>
+    <a href="#about" data-i18n="about">About me</a>
+    <a href="#contact" data-i18n="contact">Contact</a>
+  </nav>
+  <div class="prefs">
+    <div class="langs" id="langs" role="group" aria-label="Language" data-i18n-label="language"></div>
+    <button class="theme" id="theme" type="button" aria-label="Switch theme" data-i18n-label="theme"><span></span></button>
+  </div>
+  <i class="progress" id="progress"></i>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1 id="name" aria-label="Wilson Yuri"><span class="word" aria-hidden="true">Wilson</span> <span class="word" aria-hidden="true">Yuri</span></h1>
+    <div class="dim" id="dim" aria-hidden="true"><output id="dimValue"></output></div>
+    <div class="hero-grid">
+      <div class="intro">
+        <p data-i18n="intro">My projects in IT, programming and CAD, posted as I build them.</p>
+        <div class="actions">
+          <a class="btn solid" href="#projects" data-magnet data-i18n="seeProjects">See the projects</a>
+          <a class="btn" href="#contact" data-magnet data-i18n="contactMe">Contact me</a>
+        </div>
+      </div>
+      <div class="bench">
+        <div class="stage">
+          <div class="tools"><p class="hint" data-i18n="drag">Drag to turn it</p>
+          <button class="btn small" id="mode" type="button" aria-pressed="false" data-i18n="toDrawing">Show drawing</button></div>
+          <canvas id="part" tabindex="0" role="img" aria-label="3D part. Drag or use the arrow keys to turn it." data-i18n-label="partLabel"></canvas>
+        </div>
+        <div class="controls">
+          <label><span data-i18n="height">Hub height</span><output for="hub"></output><input type="range" id="hub" min="6" max="60" value="34"></label>
+          <label><span data-i18n="bore">Bore</span><output for="bore"></output><input type="range" id="bore" min="10" max="54" value="36"></label>
+          <label><span data-i18n="holes">Bolt holes</span><output for="hole"></output><input type="range" id="hole" min="4" max="16" value="10"></label>
+          <p class="mass"><strong id="mass"></strong><span data-i18n="mass">in aluminium</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="projects">
+    <h2 class="reveal" data-i18n="projects">Projects</h2>
+    <div class="filters reveal" id="filters" role="group" aria-label="Filter projects" data-i18n-label="filter"></div>
+    <div class="cards" id="cards" aria-live="polite"></div>
+  </section>
+
+  <section id="about" class="about">
+    <h2 class="reveal" data-i18n="about">About me</h2>
+    <p class="statement" id="statement" data-i18n="statement">Hi, I'm Wilson. I like knowing how things work, whether that's a network, a script or a machined part.</p>
+    <div class="about-text">
+      <p class="reveal" data-i18n="about1">Right now I'm practising CAD with TooTallToby's exercises: you get a blueprint and have to build the part yourself. Next, I want to measure real objects and model those too.</p>
+      <p class="reveal" data-i18n="about2">I've also studied some German, and I plan to pick it up again. If you want to know more, write to me.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2 class="reveal" data-i18n="contact">Contact</h2>
+    <ul id="links"></ul>
+  </section>
+</main>
+<footer><span>Wilson Yuri</span><a href="#top" data-i18n="top">Back to top</a></footer>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/part.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
