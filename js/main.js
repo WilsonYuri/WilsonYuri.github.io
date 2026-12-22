@@ -1,0 +1,143 @@
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const root = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+let lang = detectLanguage(), filter = "all", parts = [];
+const t = k => TEXT[lang][k] ?? TEXT.en[k];
+
+/* ---------- 3D part ---------- */
+const main = new Part($("#part"), { interactive: true });
+const fmt = (n, d = 0) => new Intl.NumberFormat(lang, { maximumFractionDigits: d }).format(n);
+function readout() {
+  for (const id of ["hub", "bore", "hole"]) {
+    const i = $("#" + id); main.size[id] = +i.value;
+    i.previousElementSibling.textContent = (id === "hub" ? "" : "Ø ") + i.value + " mm";
+    i.style.setProperty("--p", (i.value - i.min) / (i.max - i.min) * 100 + "%");
+  }
+  $("#mass").textContent = fmt(main.mass()) + " g";
+}
+$$(".controls input").forEach(i => i.addEventListener("input", readout));
+$("#mode").addEventListener("click", () => { main.wantDrawing = !main.wantDrawing; modeLabel(); });
+function modeLabel() { const b = $("#mode"); b.setAttribute("aria-pressed", main.wantDrawing); b.dataset.i18n = main.wantDrawing ? "toSolid" : "toDrawing"; b.textContent = t(b.dataset.i18n); }
+
+/* ---------- Projects ---------- */
+function filters() {
+  $("#filters").innerHTML = ["all", "it", "code", "cad"].map(f => `<button type="button" data-f="${f}" aria-pressed="${f === filter}">${t(f)}</button>`).join("");
+}
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f;
+  $$("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.startViewTransition && !REDUCED.matches ? document.startViewTransition(cards) : cards();
+});
+function cards() {
+  const list = PROJECTS.filter(p => filter === "all" || p.type === filter), box = $("#cards");
+  box.textContent = ""; parts = [];
+  if (!list.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t("empty"); box.append(p); return; }
+  for (const p of list) {
+    const a = document.createElement("article"); a.className = "card"; a.dataset.type = p.type;
+    a.style.viewTransitionName = "card-" + PROJECTS.indexOf(p);
+    a.innerHTML = `<div class="shot"></div><div class="card-text"><span class="tag">${t(p.type)}</span><h3></h3><p></p></div>`;
+    a.querySelector("h3").textContent = p.title[lang] || p.title.en;
+    a.querySelector("p").textContent = p.text[lang] || p.text.en;
+    const shot = a.querySelector(".shot");
+    if (p.image) { const i = new Image(); i.src = p.image; i.alt = p.title[lang] || p.title.en; i.loading = "lazy"; shot.append(i); }
+    else if (p.visual === "part") {
+      const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); shot.append(c);
+      const m = new Part(c); m.size = { hub: 18, bore: 44, hole: 12 }; m.shown = { ...m.size }; m.wantDrawing = true; m.drawing = 1; parts.push(m);
+      a.addEventListener("pointerenter", () => m.wantDrawing = false); a.addEventListener("pointerleave", () => m.wantDrawing = true);
+    } else shot.innerHTML = `<b aria-hidden="true">${[..."WY"].map(l => `<i>${l}</i>`).join("")}</b>`;
+    if (p.link) { const l = document.createElement("a"); l.className = "btn small"; l.href = p.link; l.textContent = t("open"); a.querySelector(".card-text").append(l); }
+    a.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse" || REDUCED.matches) return; const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      a.style.setProperty("--rx", (0.5 - y) * 5 + "deg"); a.style.setProperty("--ry", (x - 0.5) * 5 + "deg"); a.style.setProperty("--x", x);
+    });
+    a.addEventListener("pointerleave", () => { a.style.setProperty("--rx", "0deg"); a.style.setProperty("--ry", "0deg"); a.style.setProperty("--x", .5); });
+    box.append(a);
+  }
+}
+
+/* ---------- Contact ---------- */
+function links() {
+  $("#links").innerHTML = "";
+  for (const [k, v] of Object.entries(LINKS)) {
+    const li = document.createElement("li"), a = document.createElement(v ? "a" : "div"), s = document.createElement("span"), d = document.createElement("small");
+    s.textContent = k === "email" ? t("email") : { linkedin: "LinkedIn", github: "GitHub" }[k];
+    d.textContent = v ? v.replace(/^https?:\/\/(www\.)?/, "") : t("missing");
+    if (v) { a.href = k === "email" ? "mailto:" + v : v; if (k !== "email") { a.target = "_blank"; a.rel = "noopener"; } }
+    a.append(s, d); li.append(a); $("#links").append(li);
+  }
+}
+
+/* ---------- Language ---------- */
+function applyLanguage() {
+  root.lang = lang === "pt" ? "pt-BR" : lang;
+  $$("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  $$("[data-i18n-label]").forEach(e => e.setAttribute("aria-label", t(e.dataset.i18nLabel)));
+  $("#langs").innerHTML = Object.keys(TEXT).map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lang}">${l.toUpperCase()}</button>`).join("");
+  $("#statement").innerHTML = t("statement").split(" ").map(w => `<span>${w}</span>`).join(" ");
+  filters(); cards(); links(); readout(); onScroll();
+}
+$("#langs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.l === lang) return;
+  lang = b.dataset.l; save("lang", lang); applyLanguage(); $(`#langs [data-l="${lang}"]`).focus();
+});
+
+/* ---------- Theme: follows the device until the visitor picks the other one ---------- */
+const light = matchMedia("(prefers-color-scheme: light)"), system = () => light.matches ? "light" : "dark";
+function setTheme(v) {
+  root.dataset.theme = v; $('meta[name="theme-color"]').content = v === "dark" ? "#080808" : "#f3f3f4";
+  [main, ...parts].forEach(p => { p.theme(); p.render(); });
+}
+$("#theme").addEventListener("click", e => {
+  const v = root.dataset.theme === "dark" ? "light" : "dark"; save("theme", v === system() ? null : v);
+  if (!document.startViewTransition || REDUCED.matches) return setTheme(v);
+  const r = e.currentTarget.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  root.classList.add("wipe");
+  const vt = document.startViewTransition(() => setTheme(v));
+  vt.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), innerHeight)}px at ${x}px ${y}px)`] },
+    { duration: 650, easing: "cubic-bezier(.65,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+  vt.finished.finally(() => root.classList.remove("wipe"));
+});
+light.addEventListener("change", () => { let s; try { s = localStorage.getItem("theme"); } catch (e) {} if (!s) setTheme(system()); });
+
+/* ---------- Name: letters widen near the pointer, the dimension line measures the result ---------- */
+const REST = 84, name = $("#name");
+$$(".word").forEach(w => w.innerHTML = [...w.textContent].map(c => `<span>${c}</span>`).join(""));
+const letters = $$(".word span").map((el, i) => ({ el, w: REDUCED.matches ? REST : 62, i }));
+let pointer = null, nameRaf = 0, born = performance.now();
+function measure() {
+  const ws = $$(".word").map(w => w.getBoundingClientRect()), l = Math.min(...ws.map(r => r.left)), r = Math.max(...ws.map(r => r.right));
+  $("#dim").style.width = r - l + "px"; $("#dimValue").textContent = Math.round(r - l) + " px";
+}
+function nameTick() {
+  nameRaf = 0; let moving = false; const age = performance.now() - born, size = parseFloat(getComputedStyle(name).fontSize);
+  const goals = letters.map(o => {
+    if (pointer) { const r = o.el.getBoundingClientRect(), d = Math.hypot(pointer[0] - r.left - r.width / 2, (pointer[1] - r.top - r.height / 2) * .8); return 66 + 59 * Math.exp(-((d / (size * .85)) ** 2)); }
+    return age < 200 + o.i * 45 ? 62 : REST;
+  });
+  letters.forEach((o, i) => { const d = goals[i] - o.w; if (Math.abs(d) > .1) { o.w += d * .13; moving = true; } o.el.style.fontVariationSettings = `"wdth" ${o.w.toFixed(2)}`; });
+  measure(); if (moving || age < 1000) wake();
+}
+const wake = () => { if (!nameRaf) nameRaf = requestAnimationFrame(nameTick); };
+if (!REDUCED.matches) {
+  name.addEventListener("pointermove", e => { pointer = [e.clientX, e.clientY]; wake(); });
+  ["pointerleave", "pointercancel"].forEach(n => name.addEventListener(n, () => { pointer = null; wake(); }));
+}
+addEventListener("resize", wake); document.fonts?.ready.then(wake); wake();
+
+/* ---------- Scroll ---------- */
+function onScroll() {
+  const max = root.scrollHeight - innerHeight; $("#progress").style.transform = `scaleX(${max > 0 ? clamp(scrollY / max, 0, 1) : 0})`;
+  const s = $("#statement"), r = s.getBoundingClientRect(), p = clamp((innerHeight * .92 - r.top) / (innerHeight * .5), 0, 1), w = s.children;
+  for (let i = 0; i < w.length; i++) w[i].classList.toggle("on", REDUCED.matches || p * w.length > i);
+}
+let ticking = false;
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, { passive: true });
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" });
+$$(".reveal").forEach(e => seen.observe(e));
+
+/* ---------- Buttons lean toward the pointer ---------- */
+$$("[data-magnet]").forEach(b => {
+  b.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || REDUCED.matches) return; const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .16}px ${(e.clientY - r.top - r.height / 2) * .25}px`; });
+  b.addEventListener("pointerleave", () => b.style.translate = "");
+});
+applyLanguage();
