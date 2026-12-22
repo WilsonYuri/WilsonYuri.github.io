@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wilson Yuri | Portfolio</title>
 <meta name="description" content="Projects in IT, programming and CAD by Wilson Yuri.">
-<meta name="theme-color" content="#080808">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23080808'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23ff6a2b' stroke-width='5'/></svg>">
+<meta name="theme-color" content="#0e2b49">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230e2b49'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23e6edf0' stroke-width='5'/></svg>">
 <script>
 /* Runs before paint: saved choice, else device setting, else dark. */
 (function(){var t;try{t=localStorage.getItem('theme')}catch(e){}
 if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
-var r=document.documentElement;r.dataset.theme=t;r.classList.add('js')})();
+var r=document.documentElement;r.dataset.theme=t;r.classList.add('js');
+if(t==='light')document.querySelector('meta[name="theme-color"]').content='#ecd9b9'})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -24,6 +25,7 @@ var r=document.documentElement;r.dataset.theme=t;r.classList.add('js')})();
   <a class="mark" href="#top" aria-label="Wilson Yuri">WY</a>
   <nav aria-label="Main" data-i18n-label="nav">
     <a href="#projects" data-i18n="projects">Projects</a>
+    <a href="#design" data-i18n="design">Design</a>
     <a href="#about" data-i18n="about">About me</a>
     <a href="#contact" data-i18n="contact">Contact</a>
   </nav>
@@ -64,7 +66,18 @@ var r=document.documentElement;r.dataset.theme=t;r.classList.add('js')})();
   <section id="projects" class="projects">
     <h2 class="reveal" data-i18n="projects">Projects</h2>
     <div class="filters reveal" id="filters" role="group" aria-label="Filter projects" data-i18n-label="filter"></div>
+    <div class="groups" id="groups" role="group" aria-label="CAD projects" data-i18n-label="groups"><div></div></div>
     <div class="cards" id="cards" aria-live="polite"></div>
+  </section>
+
+  <section id="design" class="design">
+    <h2 class="reveal" data-i18n="design">Design</h2>
+    <p class="design-text reveal" data-i18n="designText">The measurements behind my CAD parts.</p>
+    <div class="paper">
+      <div class="paper-bar"><div class="tabs" id="sheet-picks" role="group" aria-label="Parts" data-i18n-label="parts"></div><div class="tabs" id="units" role="group" aria-label="Units" data-i18n-label="units"></div></div>
+      <div class="sheet" id="sheet"></div>
+      <p class="sheet-info" id="sheet-info" aria-live="polite"></p>
+    </div>
   </section>
 
   <section id="about" class="about">
@@ -87,12 +100,14 @@ var r=document.documentElement;r.dataset.theme=t;r.classList.add('js')})();
 </main>
 <footer><span>Wilson Yuri</span><a href="#top" data-i18n="backToTop">Back to top</a></footer>
 
-<script src="js/config.js?v=3"></script>
-<script src="js/i18n.js?v=3"></script>
-<script src="js/projects.js?v=3"></script>
-<script src="js/part.js?v=3"></script>
-<script src="js/models.js?v=3"></script>
-<script src="js/viewer.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/config.js?v=6"></script>
+<script src="js/i18n.js?v=6"></script>
+<script src="js/projects.js?v=6"></script>
+<script src="js/part.js?v=6"></script>
+<script src="js/models.js?v=6"></script>
+<script src="js/drawings.js?v=6"></script>
+<script src="js/design.js?v=6"></script>
+<script src="js/viewer.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
 </body>
 </html>
