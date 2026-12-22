@@ -31,7 +31,7 @@ $("#filters").addEventListener("click", e => {
 function cards() {
   const list = PROJECTS.filter(p => filter === "all" || p.type === filter), box = $("#cards");
   box.textContent = ""; parts = [];
-  if (!list.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t("empty"); box.append(p); return; }
+  if (!list.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t(filter === "it" ? "emptyIt" : "empty"); box.append(p); return; }
   for (const p of list) {
     const a = document.createElement("article"); a.className = "card"; a.dataset.type = p.type;
     a.style.viewTransitionName = "card-" + PROJECTS.indexOf(p);
@@ -44,7 +44,10 @@ function cards() {
       const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); shot.append(c);
       const m = new Part(c); m.size = { hub: 18, bore: 44, hole: 12 }; m.shown = { ...m.size }; m.wantDrawing = true; m.drawing = 1; parts.push(m);
       a.addEventListener("pointerenter", () => m.wantDrawing = false); a.addEventListener("pointerleave", () => m.wantDrawing = true);
-    } else shot.innerHTML = `<b aria-hidden="true">${[..."WY"].map(l => `<i>${l}</i>`).join("")}</b>`;
+    } else if (p.visual === "tiles") {
+      const u = document.createElement("ul"); u.className = "tiles"; for (const x of p.tiles[lang] || p.tiles.en) { const l = document.createElement("li"); l.textContent = x; u.append(l); } shot.append(u);
+    } else if (p.visual === "snippet") { const c = document.createElement("pre"); c.textContent = p.snippet; shot.append(c); }
+    else shot.innerHTML = `<b aria-hidden="true">${[..."WY"].map(l => `<i>${l}</i>`).join("")}</b>`;
     if (p.link) { const l = document.createElement("a"); l.className = "btn small"; l.href = p.link; l.textContent = t("open"); a.querySelector(".card-text").append(l); }
     a.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse" || REDUCED.matches) return; const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -74,6 +77,9 @@ function applyLanguage() {
   $$("[data-i18n-label]").forEach(e => e.setAttribute("aria-label", t(e.dataset.i18nLabel)));
   $("#langs").innerHTML = Object.keys(TEXT).map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lang}">${l.toUpperCase()}</button>`).join("");
   $("#statement").innerHTML = t("statement").split(" ").map(w => `<span>${w}</span>`).join(" ");
+  for (const id of ["facts", "skills"]) {
+    $("#" + id).innerHTML = t(id).map(([k, v, w]) => `<div><dt>${k}</dt><dd>${v}${w ? `<small>${w}</small>` : ""}</dd></div>`).join("");
+  }
   filters(); cards(); links(); readout(); onScroll();
 }
 $("#langs").addEventListener("click", e => {

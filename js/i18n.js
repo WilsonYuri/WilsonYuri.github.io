@@ -10,9 +10,12 @@ const TEXT = {
     height: "Hub height", bore: "Bore", holes: "Bolt holes", mass: "in aluminium",
     filter: "Filter projects", all: "All", it: "IT", code: "Programming", cad: "CAD",
     empty: "Nothing here yet.", open: "Open project",
-    statement: "Hi, I'm Wilson. I like knowing how things work, whether that's a network, a script or a machined part.",
-    about1: "Right now I'm practising CAD with TooTallToby's exercises: you get a blueprint and have to build the part yourself. Next, I want to measure real objects and model those too.",
-    about2: "I've also studied some German, and I plan to pick it up again. If you want to know more, write to me.",
+    statement: "Hi, I'm Wilson, an IT technician from Campos do Jordão, Brazil.",
+    about1: "I spend my days fixing and building computers, sorting out networks and helping people get back to work. I studied IT at IFSP alongside high school, and I've been into technology for as long as I can remember.",
+    about2: "Outside work I write code and practise CAD with TooTallToby's exercises: you get a blueprint and have to build the part yourself. Next, I want to measure real objects and model those too. If you want to know more, write to me.",
+    facts: [["2025 to now", "IT technician", "Fusion"], ["2024", "Intern", "Datacampus Informática"], ["2022 to 2024", "High school with IT technical course", "IFSP"]],
+    skills: [["Networks and servers", "MikroTik, Proxmox, Windows Server"], ["Systems", "Windows, macOS, Linux"], ["Development", "HTML, CSS, SQL, Python, Figma"], ["Languages", "Portuguese, English, some Spanish and German"]],
+    emptyIt: "Most of my IT work is for clients, so I don't post it here.",
     email: "Email", missing: "to be added", top: "Back to top"
   },
   pt: {
@@ -25,9 +28,12 @@ const TEXT = {
     height: "Altura do ressalto", bore: "Furo central", holes: "Furos de fixação", mass: "em alumínio",
     filter: "Filtrar projetos", all: "Todos", it: "TI", code: "Programação", cad: "CAD",
     empty: "Ainda não há nada aqui.", open: "Abrir projeto",
-    statement: "Oi, eu sou o Wilson. Gosto de saber como as coisas funcionam, seja uma rede, um script ou uma peça usinada.",
-    about1: "No momento estou praticando CAD com os exercícios do TooTallToby: você recebe o desenho técnico e precisa construir a peça. O próximo passo é medir objetos reais e modelar também.",
-    about2: "Também estudei um pouco de alemão e pretendo voltar. Se quiser saber mais, me escreva.",
+    statement: "Oi, eu sou o Wilson, técnico de TI em Campos do Jordão.",
+    about1: "Passo os dias consertando e montando computadores, resolvendo problemas de rede e ajudando as pessoas a voltar ao trabalho. Fiz o técnico em Informática no IFSP junto com o ensino médio e gosto de tecnologia desde que me entendo por gente.",
+    about2: "Fora do trabalho, programo e pratico CAD com os exercícios do TooTallToby: você recebe o desenho técnico e precisa construir a peça. O próximo passo é medir objetos reais e modelar também. Se quiser saber mais, me escreva.",
+    facts: [["2025 até hoje", "Técnico de TI", "Fusion"], ["2024", "Estagiário", "Datacampus Informática"], ["2022 a 2024", "Ensino médio com técnico em Informática", "IFSP"]],
+    skills: [["Redes e servidores", "MikroTik, Proxmox, Windows Server"], ["Sistemas", "Windows, macOS, Linux"], ["Desenvolvimento", "HTML, CSS, SQL, Python, Figma"], ["Idiomas", "Português, inglês, um pouco de espanhol e alemão"]],
+    emptyIt: "A maior parte do meu trabalho em TI é para clientes, então não publico aqui.",
     email: "E-mail", missing: "a adicionar", top: "Voltar ao topo"
   }
 };

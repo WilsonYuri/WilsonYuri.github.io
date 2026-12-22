@@ -64,7 +64,7 @@ class Part {
     const near = Math.round(this.yaw / quarter) * quarter;
     const yaw = this.yaw + (near - this.yaw) * t, pitch = this.pitch + (quarter - this.pitch) * t;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
-    const k = Math.min(this.w / 165, this.h / 142), ox = this.w / 2, oy = this.h / 2 + 18 * cp * k;
+    const fit = Math.min(this.w / 165, this.h / 142), k = fit + (Math.min(fit, (this.w / 2 - 80) / 55) - fit) * t, ox = this.w / 2, oy = this.h / 2 + 18 * cp * k;
     const P = (x, y, z) => [ox + (x * cy - y * sy) * k, oy + ((x * sy + y * cy) * sp - z * cp) * k];
     const shade = l => this.mix(this.base.map(v => Math.min(255, v * l)), this.bg, t);
     const bg = `rgb(${this.bg.join()})`, line = this.mix(this.base.map(v => v * .28), this.fg, t);
